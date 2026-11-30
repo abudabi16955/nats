@@ -21,14 +21,15 @@ type UploadedMSIPackage struct {
 }
 
 type ProfileConfig struct {
-	ProfileID     int                           `yaml:"profileID"`
-	Exclusions    []string                      `yaml:"exclusions"`
-	Deployments   []string                      `yaml:"deployments"`
-	WinGetConfig  *wingetcfg.WinGetCfg          `yaml:"config,omitempty"`
-	AnsibleConfig []*ansiblecfg.AnsiblePlaybook `yaml:"ansible,omitempty"`
-	NetBirdConfig []*NetbirdTask                `yaml:"netbird,omitempty"`
-	Timeout       int                           `yaml:"timeout,omitempty"`
-	UploadedMSI   map[string]UploadedMSIPackage `yaml:"uploadedMSI,omitempty"`
+	ProfileID         int                           `yaml:"profileID"`
+	Exclusions        []string                      `yaml:"exclusions"`
+	Deployments       []string                      `yaml:"deployments"`
+	WinGetConfig      *wingetcfg.WinGetCfg          `yaml:"config,omitempty"`
+	AnsibleConfig     []*ansiblecfg.AnsiblePlaybook `yaml:"ansible,omitempty"`
+	NetBirdConfig     []*NetbirdTask                `yaml:"netbird,omitempty"`
+	Timeout           int                           `yaml:"timeout,omitempty"`
+	UploadedMSI       map[string]UploadedMSIPackage `yaml:"uploadedMSI,omitempty"`
+	UnsupportedReason string                        `yaml:"unsupportedReason,omitempty"`
 }
 
 type TaskStartReport struct {
