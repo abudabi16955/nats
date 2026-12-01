@@ -6,18 +6,30 @@ import (
 )
 
 type CfgProfiles struct {
-	AgentID   string `json:"agentID,omitempty"`
-	ProfileID int    `json:"profileID,omitempty"`
+	AgentID             string `json:"agentID,omitempty"`
+	ProfileID           int    `json:"profileID,omitempty"`
+	SupportsUploadedMSI bool   `json:"supportsUploadedMSI,omitempty"`
+}
+
+// UploadedMSIPackage identifies an uploaded MSI required by one exact profile
+// resource. The binary remains outside NATS and is fetched by the agent over its
+// authenticated console connection.
+type UploadedMSIPackage struct {
+	PackageID string `yaml:"packageID" json:"packageID"`
+	SHA256    string `yaml:"sha256" json:"sha256"`
+	Size      int64  `yaml:"size" json:"size"`
 }
 
 type ProfileConfig struct {
-	ProfileID     int                           `yaml:"profileID"`
-	Exclusions    []string                      `yaml:"exclusions"`
-	Deployments   []string                      `yaml:"deployments"`
-	WinGetConfig  *wingetcfg.WinGetCfg          `yaml:"config,omitempty"`
-	AnsibleConfig []*ansiblecfg.AnsiblePlaybook `yaml:"ansible,omitempty"`
-	NetBirdConfig []*NetbirdTask                `yaml:"netbird,omitempty"`
-	Timeout       int                           `yaml:"timeout,omitempty"`
+	ProfileID         int                           `yaml:"profileID"`
+	Exclusions        []string                      `yaml:"exclusions"`
+	Deployments       []string                      `yaml:"deployments"`
+	WinGetConfig      *wingetcfg.WinGetCfg          `yaml:"config,omitempty"`
+	AnsibleConfig     []*ansiblecfg.AnsiblePlaybook `yaml:"ansible,omitempty"`
+	NetBirdConfig     []*NetbirdTask                `yaml:"netbird,omitempty"`
+	Timeout           int                           `yaml:"timeout,omitempty"`
+	UploadedMSI       map[string]UploadedMSIPackage `yaml:"uploadedMSI,omitempty"`
+	UnsupportedReason string                        `yaml:"unsupportedReason,omitempty"`
 }
 
 type TaskStartReport struct {

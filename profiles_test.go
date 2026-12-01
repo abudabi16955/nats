@@ -1,10 +1,38 @@
 package nats
 
 import (
+	"strings"
 	"testing"
 
 	"gopkg.in/yaml.v3"
 )
+
+func TestProfileConfigUploadedMSIBackwardCompatibilityAndResourceMapping(t *testing.T) {
+	legacy := "profileID: 7\nexclusions: []\ndeployments: []\n"
+	var legacyConfig ProfileConfig
+	if err := yaml.Unmarshal([]byte(legacy), &legacyConfig); err != nil {
+		t.Fatal(err)
+	}
+	if legacyConfig.UploadedMSI != nil {
+		t.Fatalf("legacy payload unexpectedly has uploaded MSI: %#v", legacyConfig.UploadedMSI)
+	}
+
+	cfg := ProfileConfig{ProfileID: 7, UploadedMSI: map[string]UploadedMSIPackage{
+		"task_42": {PackageID: "df85a1a1-d4de-4ad1-b6df-feca970349d0", SHA256: strings.Repeat("a", 64), Size: 1234},
+	}}
+	data, err := yaml.Marshal(cfg)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var decoded ProfileConfig
+	if err := yaml.Unmarshal(data, &decoded); err != nil {
+		t.Fatal(err)
+	}
+	descriptor, ok := decoded.UploadedMSI["task_42"]
+	if !ok || descriptor.PackageID != cfg.UploadedMSI["task_42"].PackageID || descriptor.Size != 1234 {
+		t.Fatalf("descriptor mapping lost: %#v", decoded.UploadedMSI)
+	}
+}
 
 func TestProfileConfigYamlTimeout(t *testing.T) {
 	cfg := ProfileConfig{
