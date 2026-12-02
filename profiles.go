@@ -9,6 +9,7 @@ type CfgProfiles struct {
 	AgentID             string `json:"agentID,omitempty"`
 	ProfileID           int    `json:"profileID,omitempty"`
 	SupportsUploadedMSI bool   `json:"supportsUploadedMSI,omitempty"`
+	SupportsUploadedEXE bool   `json:"supportsUploadedEXE,omitempty"`
 }
 
 // UploadedMSIPackage identifies an uploaded MSI required by one exact profile
@@ -20,15 +21,37 @@ type UploadedMSIPackage struct {
 	Size      int64  `yaml:"size" json:"size"`
 }
 
+// EXERegistryIdentity matches the exact uninstall-registry DisplayName and
+// DisplayVersion in the installation's execution scope.
+type EXERegistryIdentity struct {
+	DisplayName    string `yaml:"displayName" json:"displayName"`
+	DisplayVersion string `yaml:"displayVersion" json:"displayVersion"`
+}
+
+// UploadedEXEPackage describes one Windows profile task. The package is
+// downloaded from the authenticated console, outside of NATS.
+type UploadedEXEPackage struct {
+	PackageID   string              `yaml:"packageID" json:"packageID"`
+	SHA256      string              `yaml:"sha256" json:"sha256"`
+	Size        int64               `yaml:"size" json:"size"`
+	SilentArgs  string              `yaml:"silentArgs" json:"silentArgs"`
+	ExecContext string              `yaml:"executionContext" json:"executionContext"`
+	Timeout     int                 `yaml:"timeout,omitempty" json:"timeout,omitempty"` // seconds; zero uses the agent default
+	Order       int                 `yaml:"order" json:"order"`
+	Detection   EXERegistryIdentity `yaml:"detection" json:"detection"`
+}
+
 type ProfileConfig struct {
-	ProfileID         int                           `yaml:"profileID"`
-	Exclusions        []string                      `yaml:"exclusions"`
-	Deployments       []string                      `yaml:"deployments"`
-	WinGetConfig      *wingetcfg.WinGetCfg          `yaml:"config,omitempty"`
-	AnsibleConfig     []*ansiblecfg.AnsiblePlaybook `yaml:"ansible,omitempty"`
-	NetBirdConfig     []*NetbirdTask                `yaml:"netbird,omitempty"`
-	Timeout           int                           `yaml:"timeout,omitempty"`
-	UploadedMSI       map[string]UploadedMSIPackage `yaml:"uploadedMSI,omitempty"`
+	ProfileID     int                           `yaml:"profileID"`
+	Exclusions    []string                      `yaml:"exclusions"`
+	Deployments   []string                      `yaml:"deployments"`
+	WinGetConfig  *wingetcfg.WinGetCfg          `yaml:"config,omitempty"`
+	AnsibleConfig []*ansiblecfg.AnsiblePlaybook `yaml:"ansible,omitempty"`
+	NetBirdConfig []*NetbirdTask                `yaml:"netbird,omitempty"`
+	Timeout       int                           `yaml:"timeout,omitempty"`
+	UploadedMSI   map[string]UploadedMSIPackage `yaml:"uploadedMSI,omitempty"`
+	// UploadedEXE is keyed by the exact task_<id>_<version> name.
+	UploadedEXE       map[string]UploadedEXEPackage `yaml:"uploadedEXE,omitempty" json:"uploadedEXE,omitempty"`
 	UnsupportedReason string                        `yaml:"unsupportedReason,omitempty"`
 }
 
